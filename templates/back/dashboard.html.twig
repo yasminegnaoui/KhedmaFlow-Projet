@@ -1,0 +1,39 @@
+{% extends 'back/base.html.twig' %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h2 class="dashboard-title">
+        <i class="bi bi-bar-chart"></i>
+        Dashboard Responsable RH
+    </h2>
+
+    <div class="dashboard-cards">
+
+        <div class="dash-card blue">
+            <i class="bi bi-people"></i>
+            <h4>Dashboard Users</h4>
+        </div>
+
+        <div class="dash-card green">
+            <i class="bi bi-calendar-event"></i>
+            <h4>Dashboard Events</h4>
+        </div>
+
+        <div class="dash-card darkgreen">
+            <i class="bi bi-briefcase"></i>
+            <h4>Dashboard Recrutement</h4>
+        </div>
+
+        <a href="{{ path('app_publication_index') }}" class="dash-card purple" style="text-decoration: none; cursor: pointer;">
+    <i class="bi bi-chat-dots"></i>
+    <h4>Forum</h4>
+</a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

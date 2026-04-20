@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Bootstrap -->
+    <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- CSS -->
+    <link href="{{ asset('assets/css/main.css') }}" rel="stylesheet">
+</head>
+
+<body>
+<!-- Affichage des messages flash -->
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show m-3 rounded-3" role="alert">
+            <i class="bi bi-{{ label == 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' }} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endfor %}
+
+<!-- Zone pour les notifications toast (bandeau qui apparaît en haut à droite) -->
+<div id="toastContainer" style="position: fixed; top: 70px; right: 20px; z-index: 9999;"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <div class="sidebar-header">
+        <img src="{{ asset('assets/img/logo.png') }}">
+        <h4>KhedmaFlow</h4>
+        <p>Gestion RH</p>
+    </div>
+<ul class="sidebar-nav">
+
+    <!-- GENERAL -->
+    <li class="nav-title">GENERAL</li>
+
+    <li><a href="#"><i class="bi bi-bar-chart"></i> Dashboard</a></li>
+    <li><a href="#"><i class="bi bi-person-circle"></i> Mon profil</a></li>
+    <li><a href="#"><i class="bi bi-people"></i> Gestion User</a></li>
+
+    <!-- EVENEMENTS -->
+    <li class="nav-title">EVENEMENTS</li>
+
+    <li><a href="#"><i class="bi bi-calendar-event"></i> Événements</a></li>
+    <li><a href="#"><i class="bi bi-people-fill"></i> Participants</a></li>
+    <li><a href="#"><i class="bi bi-diagram-3"></i> Equipe</a></li>
+    <li><a href="#"><i class="bi bi-folder"></i> Projet</a></li>
+
+    <!-- RECRUTEMENT -->
+    <li class="nav-title">RECRUTEMENT</li>
+
+    <li><a href="#"><i class="bi bi-file-earmark"></i> Candidatures</a></li>
+    <li><a href="#"><i class="bi bi-briefcase"></i> Offres d'emploi</a></li>
+
+    <!-- Forum-->
+    <li class="nav-title">Forum</li>
+    <li><a href="{{ path('app_notifications_index') }}"><i class="bi bi-bell"></i> Notifications <span id="notificationBadge" class="badge bg-danger rounded-pill" style="display: none;">0</span></a></li>
+    <li><a href="#"><i class="bi bi-chat-dots"></i> Forum</a></li>
+    
+    <li class="nav-title">Formation</li>
+    <li><a href="#"><i class="bi bi-book"></i> Formation</a></li>
+    <li><a href="#"><i class="bi bi-check-circle"></i> Valider Inscription</a></li>
+
+    <li class="nav-title">Assitant IA</li>
+    <li><a href="#"><i class="bi bi-robot"></i> IA</a></li>
+    <li><a href="#"><i class="bi bi-map"></i> Carte</a></li>
+    <li><a href="#"><i class="bi bi-cpu"></i> Assistant</a></li>
+    <li><a href="#"><i class="bi bi-cpu-fill"></i> IA Training</a></li>
+
+    <li><a href="#"><i class="bi bi-chat"></i> Chat</a></li>
+</ul>
+    <!-- LOGOUT  -->
+    <div class="logout-btn">
+    <a href="{{ path('app_logout') }}" class="logout">
+        <i class="bi bi-box-arrow-right"></i> Déconnexion
+    </a>
+</div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+    <div class="page-content">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+<script>
+// Fonction pour afficher une notification toast (bandeau)
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    
+    const toastId = 'toast_' + Date.now() + '_' + Math.random();
+    
+    const colors = {
+        success: 'bg-success',
+        danger: 'bg-danger',
+        warning: 'bg-warning',
+        info: 'bg-info'
+    };
+    
+    const icons = {
+        success: 'bi-check-circle-fill',
+        danger: 'bi-exclamation-triangle-fill',
+        warning: 'bi-exclamation-triangle-fill',
+        info: 'bi-bell-fill'
+    };
+    
+    const toastHtml = `
+        <div id="${toastId}" class="toast align-items-center text-white ${colors[type]} border-0 mb-2 show" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="5000">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi ${icons[type]} me-2"></i>
+                    <strong>${message}</strong>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', toastHtml);
+    const toastElement = document.getElementById(toastId);
+    
+    // Auto fermeture après 5 secondes
+    setTimeout(() => {
+        if (toastElement) {
+            toastElement.classList.remove('show');
+            setTimeout(() => {
+                if (toastElement) toastElement.remove();
+            }, 300);
+        }
+    }, 5000);
+    
+    // Fermeture manuelle
+    const closeBtn = toastElement.querySelector('.btn-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            toastElement.classList.remove('show');
+            setTimeout(() => toastElement.remove(), 300);
+        });
+    }
+}
+
+// Mettre à jour le compteur de notifications non lues avec alerte
+let lastNotificationCount = 0;
+
+function updateNotificationCount() {
+    fetch('/admin/notifications/unread-count')
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.getElementById('notificationBadge');
+            const currentCount = data.count;
+            
+            // Mettre à jour le badge
+            if (badge && currentCount > 0) {
+                badge.textContent = currentCount;
+                badge.style.display = 'inline-block';
+            } else if (badge) {
+                badge.style.display = 'none';
+            }
+            
+            // Afficher une alerte si nouvelle notification
+            if (currentCount > lastNotificationCount && lastNotificationCount !== 0) {
+                const newCount = currentCount - lastNotificationCount;
+                showToast(`📢 ${newCount} nouvelle(s) notification(s) ! Cliquez sur la cloche pour voir.`, 'info');
+            }
+            
+            lastNotificationCount = currentCount;
+        })
+        .catch(error => console.error('Erreur:', error));
+}
+
+// Mettre à jour toutes les 10 secondes (plus réactif)
+setInterval(updateNotificationCount, 10000);
+updateNotificationCount();
+</script>
+
+</body>
+
+</html>

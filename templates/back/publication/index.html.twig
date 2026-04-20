@@ -1,0 +1,148 @@
+{% extends 'back/base.html.twig' %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">
+                <i class="bi bi-chat-dots-fill text-primary"></i> 
+                Gestion du Forum
+            </h1>
+            <p class="text-muted">Gérez toutes les publications et commentaires</p>
+        </div>
+        <a href="{{ path('app_publication_new') }}" class="btn btn-primary rounded-pill px-4">
+            <i class="bi bi-plus-lg"></i> Nouvelle publication
+        </a>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small">Total publications</span>
+                            <h2 class="mb-0">{{ total_publications|default(0) }}</h2>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                            <i class="bi bi-file-text fs-4 text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small">En ligne</span>
+                            <h2 class="mb-0">{{ publications_en_ligne|default(0) }}</h2>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                            <i class="bi bi-check-circle fs-4 text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small">Ce mois</span>
+                            <h2 class="mb-0">{{ publications_ce_mois|default(0) }}</h2>
+                            <small class="text-muted">{{ 'now'|date('F Y') }}</small>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                            <i class="bi bi-calendar fs-4 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des publications -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="mb-0"><i class="bi bi-table"></i> Liste des publications</h5>
+        </div>
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="publicationsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Titre</th>
+                            <th>Contenu</th>
+                            <th>Date</th>
+                            <th>Commentaires</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for publication in publications %}
+                        <tr>
+                            <td class="fw-bold">{{ publication.id }}</td>
+                            <td>
+                                {% if publication.imageUrl %}
+                                    <img src="{{ publication.imageUrl }}" class="rounded-3" width="45" height="45" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td class="fw-semibold">{{ publication.titre|slice(0, 30) }}</td>
+                            <td class="text-muted small">{{ publication.contenu|slice(0, 60) }}...</td>
+                            <td>{{ publication.datePublication ? publication.datePublication|date('d/m/Y') : '-' }}</td>
+                            <td>
+                                <span class="badge bg-info rounded-pill px-3 py-2">
+                                    <i class="bi bi-chat"></i> {{ publication.commentaires|length }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ path('app_publication_commentaires', {'id': publication.id}) }}" 
+                                       class="btn btn-sm btn-outline-info rounded-3" title="Commentaires">
+                                        <i class="bi bi-chat-dots"></i>
+                                    </a>
+                                    <a href="{{ path('app_publication_history', {'id': publication.id}) }}" 
+                                       class="btn btn-sm btn-outline-secondary rounded-3" title="Historique des versions">
+                                        <i class="bi bi-clock-history"></i>
+                                    </a>
+                                    <a href="{{ path('app_publication_edit', {'id': publication.id}) }}" 
+                                       class="btn btn-sm btn-outline-primary rounded-3" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" action="{{ path('app_publication_delete', {'id': publication.id}) }}" 
+                                          onsubmit="return confirm('Supprimer cette publication ?')" style="display: inline-block;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ publication.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Supprimer">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-2">Aucune publication pour le moment</p>
+                                <a href="{{ path('app_publication_new') }}" class="btn btn-sm btn-primary">Créer la première publication</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'front/employe-front.html.twig' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">📊 Mes statistiques personnelles</h4>
+                </div>
+                <div class="card-body">
+                    {% if stats is not null %}
+                        <div class="text-center mb-4">
+                            <div class="display-1">🎖️</div>
+                            <h2>Niveau {{ stats.level }} - {{ levelTitle }}</h2>
+                            <div class="progress mx-auto" style="height: 10px; max-width: 300px;">
+                                <div class="progress-bar bg-warning" style="width: {{ xpPercent }}%"></div>
+                            </div>
+                            <p>{{ stats.xp }} / {{ nextLevelXp }} XP</p>
+                        </div>
+
+                        <div class="row text-center mb-4">
+                            <div class="col-3">
+                                <div class="border rounded-3 p-2">
+                                    <h3>{{ stats.publicationsCount }}</h3>
+                                    <small>Publications</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded-3 p-2">
+                                    <h3>{{ stats.commentsCount }}</h3>
+                                    <small>Commentaires</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded-3 p-2">
+                                    <h3>{{ stats.likesGiven }}</h3>
+                                    <small>Likes donnés</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded-3 p-2">
+                                    <h3>{{ stats.likesReceived }}</h3>
+                                    <small>Likes reçus</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3">🏆 Badges débloqués</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for badge in badges %}
+                                <span class="badge bg-success rounded-pill px-3 py-2 fs-6">
+                                    {{ badge.badgeName }}
+                                </span>
+                            {% else %}
+                                <p class="text-muted">Aucun badge pour le moment. Continuez à participer !</p>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-emoji-smile fs-1 text-muted"></i>
+                            <p>Participez au forum pour débloquer vos premières statistiques !</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

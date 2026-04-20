@@ -1,0 +1,308 @@
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KhedmaFlow - Employé</title>
+
+  <!-- CSS -->
+  <link href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
+  <link href="{{ asset('assets/css/mainindex.css') }}" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header id="header" class="header d-flex align-items-center sticky-top">
+  <div class="container-fluid container-xl d-flex align-items-center justify-content-between">
+
+    <!-- LOGO -->
+    <img src="{{ asset('assets/img/logo.png') }}" class="logo-big">
+    <!-- NAVBAR -->
+    <nav class="navmenu">
+  <ul class="d-flex gap-4 list-unstyled m-0">
+
+    <li>
+      <a href="events.html">
+          {{ 'Événements'|trans }}
+      </a>
+    </li>
+
+    <li>
+      <a href="participations.html">
+        {{ 'Mes Participations'|trans }}
+      </a>
+    </li>
+
+    <li>
+      <a href="equipe.html">
+       {{ 'Équipe'|trans }}
+      </a>
+    </li>
+
+    <li>
+      <a href="projets.html">
+      {{ 'Projet'|trans }}
+      </a>
+    </li>
+
+    <li>
+      <a href="reclamations.html">
+       {{ 'Réclamations'|trans }}
+      </a>
+    </li>
+
+    <li>
+      <a href="formations.html">
+       {{ 'Formation'|trans }}
+      </a>
+    </li>
+    <li>
+    <a href="{{ path('app_front_forum') }}">
+        {{ 'Forum'|trans }}
+    </a>
+</li>
+
+  </ul>
+</nav>
+
+    <!-- RIGHT -->
+    <div class="d-flex align-items-center gap-3">
+
+      {# ===== SÉLECTEUR DE LANGUE COMPLET POUR LE FORUM ===== #}
+      <div class="dropdown">
+          <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+              <i class="bi bi-translate"></i> 
+              {% if app.session.get('forum_language') == 'en' %}{{ 'English'|trans }}
+              {% elseif app.session.get('forum_language') == 'es' %}{{ 'Español'|trans }}
+              {% elseif app.session.get('forum_language') == 'de' %}{{ 'Deutsch'|trans }}
+              {% elseif app.session.get('forum_language') == 'it' %}{{ 'Italiano'|trans }}
+              {% elseif app.session.get('forum_language') == 'pt' %}{{ 'Português'|trans }}
+              {% elseif app.session.get('forum_language') == 'ar' %}{{ 'العربية'|trans }}
+              {% else %}{{ 'Français'|trans }}{% endif %}
+          </button>
+          <ul class="dropdown-menu">
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'fr' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'fr'}) }}">🇫🇷 {{ 'Français'|trans }}</a></li>
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'en' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'en'}) }}">🇬🇧 {{ 'English'|trans }}</a></li>
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'es' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'es'}) }}">🇪🇸 {{ 'Español'|trans }}</a></li>
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'de' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'de'}) }}">🇩🇪 {{ 'Deutsch'|trans }}</a></li>
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'it' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'it'}) }}">🇮🇹 {{ 'Italiano'|trans }}</a></li>
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'pt' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'pt'}) }}">🇵🇹 {{ 'Português'|trans }}</a></li>
+              <li><a class="dropdown-item {% if app.session.get('forum_language') == 'ar' %}active{% endif %}" href="{{ path('app_front_change_language', {lang: 'ar'}) }}">🇸🇦 {{ 'العربية'|trans }}</a></li>
+          </ul>
+      </div>
+      {# ===== FIN SÉLECTEUR DE LANGUE ===== #}
+
+      <button class="btn btn-primary">
+    <i class="bi bi-person"></i> {{ 'Mon Profil'|trans }}
+</button>
+
+      <a href="{{ path('app_logout') }}" class="text-danger fs-4">
+        <i class="bi bi-power"></i>
+      </a>
+
+    </div>
+
+  </div>
+</header>
+
+<!-- CONTENT -->
+<main class="container" style="margin-top:100px;">
+<!-- TEST TRADUCTION -->
+*
+
+
+  {# ===== AFFICHAGE DES MESSAGES FLASH ===== #}
+  {% for label, messages in app.flashes %}
+      {% for message in messages %}
+          <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show" role="alert">
+              <i class="bi bi-{{ label == 'success' ? 'check-circle' : 'exclamation-triangle' }} me-2"></i>
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+      {% endfor %}
+  {% endfor %}
+  {# ===== FIN AFFICHAGE DES MESSAGES FLASH ===== #}
+
+  {# ===== AJOUT : GAMIFICATION (visible uniquement pour la personne) ===== #}
+  {% set stats = gamification_stats is defined ? gamification_stats : null %}
+  {% if stats %}
+  <div class="gamification-panel bg-gradient-primary text-white rounded-3 p-3 mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+          <div>
+              <span class="badge bg-warning text-dark fs-6 px-3 py-2">{{ stats.levelTitle }}</span>
+              <h4 class="mt-2 mb-0">🎖️ {{ 'Niveau'|trans }} {{ stats.level }}</h4>
+              <div class="progress mt-2" style="height: 8px; width: 200px; background-color: rgba(255,255,255,0.3); border-radius: 4px;">
+                  <div class="progress-bar bg-warning" style="width: max({{ stats.xpPercent }}%, 4%); border-radius: 4px;"></div>
+              </div>
+              <small>{{ stats.xp }} / {{ stats.nextLevelXp }} {{ 'XP'|trans }}</small>
+          </div>
+          <div class="text-end mt-2 mt-sm-0">
+              <div class="d-flex gap-2 flex-wrap justify-content-end">
+                  {% for badge in stats.badges|slice(0, 4) %}
+                      <span class="badge bg-white text-dark rounded-pill px-3 py-2" title="{{ badge.badgeName }}">
+                          {{ badge.badgeCode|replace({'_': ' '})|title }}
+                      </span>
+                  {% endfor %}
+                  {% if stats.badges|length > 4 %}
+                      <span class="badge bg-white text-dark rounded-pill px-3 py-2">
+                          +{{ stats.badges|length - 4 }}
+                      </span>
+                  {% endif %}
+              </div>
+              <a href="{{ path('app_gamification_profile') }}" class="btn btn-sm btn-light mt-2">
+                  📊 {{ 'Voir mes statistiques'|trans }}
+              </a>
+          </div>
+      </div>
+  </div>
+  {% endif %}
+  {# ===== FIN GAMIFICATION ===== #}
+
+  {% block content %}
+  <h1>{{ 'Bienvenue Employé'|trans }} 👨‍💻</h1>
+  <p>{{ 'Ici contenu dynamique selon page...'|trans }}</p>
+  {% endblock %}
+
+</main>
+
+<!-- JS -->
+<script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+<style>
+    /* Style pour le sélecteur de langue */
+    .language-selector .dropdown-item.active {
+        background-color: #0d6efd;
+        color: white;
+    }
+    
+    .dropdown-item.active {
+        background-color: #0d6efd;
+        color: white;
+    }
+</style>
+
+<!-- ===== AJOUT DU SCRIPT POUR LES LIKES (AJAX) ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion des likes sur les publications et commentaires
+    const likeButtons = document.querySelectorAll('.like-btn');
+    
+    likeButtons.forEach(button => {
+        let isProcessing = false; // Empêcher les clics multiples
+        
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Si déjà en cours, ignorer
+            if (isProcessing) return;
+            isProcessing = true;
+            
+            const id = this.dataset.id;
+            const type = this.dataset.type;
+            const url = type === 'publication' 
+                ? `/like/publication/${id}` 
+                : `/like/commentaire/${id}`;
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    isProcessing = false;
+                    return;
+                }
+                
+                const heartIcon = this.querySelector('i');
+                const likesSpan = this.querySelector('.likes-count');
+                
+                if (data.isLiked) {
+                    // Cœur rempli (liké)
+                    heartIcon.classList.remove('bi-heart');
+                    heartIcon.classList.add('bi-heart-fill');
+                    this.classList.add('btn-danger');
+                    this.classList.remove('btn-outline-danger');
+                } else {
+                    // Cœur vide (non liké)
+                    heartIcon.classList.remove('bi-heart-fill');
+                    heartIcon.classList.add('bi-heart');
+                    this.classList.remove('btn-danger');
+                    this.classList.add('btn-outline-danger');
+                }
+                
+                // Mettre à jour le compteur
+                likesSpan.textContent = data.likesCount;
+                isProcessing = false;
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                isProcessing = false;
+            });
+        });
+    });
+});
+</script>
+<!-- ===== FIN AJOUT ===== -->
+
+<!-- ===== AJOUT : SCRIPT POUR LES RÉACTIONS MULTIPLES ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Réactions pour les publications
+    document.querySelectorAll('.reaction-pub-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const type = this.dataset.type;
+            const id = this.dataset.id;
+            const entityType = this.dataset.typeEntity;
+            
+            fetch(`/reaction/${entityType}/${id}/${type}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    const container = this.closest('.reactions-container')?.querySelector('.reactions-count');
+                    if (container) {
+                        container.innerHTML = '';
+                        if (data.counts.love) container.innerHTML += `❤️ ${data.counts.love} `;
+                        if (data.counts.haha) container.innerHTML += `😂 ${data.counts.haha} `;
+                        if (data.counts.wow) container.innerHTML += `😮 ${data.counts.wow} `;
+                        if (data.counts.sad) container.innerHTML += `😢 ${data.counts.sad} `;
+                        if (data.counts.angry) container.innerHTML += `😡 ${data.counts.angry} `;
+                        if (data.counts.celebrate) container.innerHTML += `🎉 ${data.counts.celebrate} `;
+                        if (data.counts.like) container.innerHTML += `👍 ${data.counts.like} `;
+                    }
+                });
+        });
+    });
+    
+    // Réactions pour les commentaires
+    document.querySelectorAll('.reaction-com-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const type = this.dataset.type;
+            const id = this.dataset.id;
+            
+            fetch(`/reaction/commentaire/${id}/${type}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    const container = document.getElementById(`reactions-count-${id}`);
+                    if (container) {
+                        container.innerHTML = '';
+                        if (data.counts.love) container.innerHTML += `❤️ ${data.counts.love} `;
+                        if (data.counts.haha) container.innerHTML += `😂 ${data.counts.haha} `;
+                        if (data.counts.wow) container.innerHTML += `😮 ${data.counts.wow} `;
+                        if (data.counts.sad) container.innerHTML += `😢 ${data.counts.sad} `;
+                        if (data.counts.angry) container.innerHTML += `😡 ${data.counts.angry} `;
+                        if (data.counts.celebrate) container.innerHTML += `🎉 ${data.counts.celebrate} `;
+                        if (data.counts.like) container.innerHTML += `👍 ${data.counts.like} `;
+                    }
+                });
+        });
+    });
+});
+</script>
+<!-- ===== FIN AJOUT ===== -->
+
+</body>

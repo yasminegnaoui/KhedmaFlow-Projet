@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Félicitations !</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: white; border-radius: 10px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
+            <h1 style="color: white; margin: 0;">🏆 FÉLICITATIONS ! 🏆</h1>
+        </div>
+        
+        <div style="padding: 30px;">
+            <p style="font-size: 18px;">Bonjour <strong>{{ userName }}</strong>,</p>
+            
+            <p>Vous avez atteint le <strong style="font-size: 24px; color: #764ba2;">NIVEAU 10 - MAÎTRE DU FORUM</strong> !</p>
+            
+            <p>Grâce à votre engagement et votre expertise, vous faites partie des membres les plus actifs de notre communauté.</p>
+            
+            <div style="background-color: #f0f0f0; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: center;">
+                <h3 style="margin: 0 0 10px 0;">🎁 Votre récompense :</h3>
+                <p style="margin: 5px 0;">✅ Badge exclusif "Légende du forum"</p>
+                <p style="margin: 5px 0;">✅ Mention dans la Galerie des légendes</p>
+                <p style="margin: 5px 0;">✅ Accès prioritaire aux nouvelles fonctionnalités</p>
+                <p style="margin: 5px 0;">✅ Code promo : <strong style="font-size: 20px;">MAITRE10</strong> (-20%)</p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{{ url('app_front_forum') }}" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 30px; text-decoration: none; border-radius: 25px; display: inline-block;">
+                    👉 Continuer à partager votre expertise
+                </a>
+            </div>
+            
+            <p style="color: #888; font-size: 12px; text-align: center; margin-top: 30px;">
+                KhedmaFlow - Valorisons l'expertise ensemble
+            </p>
+        </div>
+    </div>
+</body>
+</html>

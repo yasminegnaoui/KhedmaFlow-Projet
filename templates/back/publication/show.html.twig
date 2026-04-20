@@ -1,0 +1,52 @@
+{% extends 'back/base.html.twig' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h2 class="dashboard-title">
+        <i class="bi bi-eye"></i>
+        Détails de la publication
+    </h2>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <th>ID</th>
+                        <td>{{ publication.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Titre</th>
+                        <td>{{ publication.titre }}</td>
+                    </tr>
+                    <tr>
+                        <th>Contenu</th>
+                        <td>{{ publication.contenu }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date de publication</th>
+                        <td>{{ publication.datePublication ? publication.datePublication|date('d/m/Y') : '' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Image</th>
+                        <td>
+                            {% if publication.imageUrl %}
+                                <img src="{{ publication.imageUrl }}" width="100">
+                            {% else %}
+                                Aucune image
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Créé le</th>
+                        <td>{{ publication.createdAt ? publication.createdAt|date('d/m/Y H:i:s') : '' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <a href="{{ path('app_publication_index') }}" class="btn btn-secondary">Retour</a>
+            <a href="{{ path('app_publication_edit', {'id': publication.id}) }}" class="btn btn-primary">Modifier</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

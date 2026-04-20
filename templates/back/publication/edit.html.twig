@@ -1,0 +1,482 @@
+{% extends 'back/base.html.twig' %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Messages flash pour afficher les erreurs PHP -->
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show rounded-3 mb-4" role="alert">
+                <i class="bi bi-{{ label == 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' }} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <!-- En-tête -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <a href="{{ path('app_publication_index') }}" class="text-decoration-none">
+                <i class="bi bi-arrow-left"></i> Retour aux publications
+            </a>
+            <a href="{{ path('app_publication_history', {'id': publication.id}) }}" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-clock-history"></i> Voir l'historique des versions
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                    <i class="bi bi-pencil-square fs-3 text-warning"></i>
+                </div>
+                <div>
+                    <h3 class="h4 mb-1">Modifier la publication</h3>
+                    <p class="text-muted mb-0">Modifiez les informations de votre publication</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true, 'id': 'publicationForm'}}) }}
+            
+            <div class="row g-4">
+                <!-- Titre -->
+                <div class="col-12">
+                    <div class="form-group">
+                        {{ form_label(form.titre, 'Titre de la publication', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 rounded-3">
+                                <i class="bi bi-pencil-square text-primary"></i>
+                            </span>
+                            {{ form_widget(form.titre, {'attr': {
+                                'class': 'form-control rounded-3 border-start-0',
+                                'placeholder': 'Entrez le titre de votre publication...',
+                                'id': 'publication_titre'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Minimum 3 caractères, maximum 255
+                        </div>
+                        <div class="invalid-feedback" id="titreError"></div>
+                        {{ form_errors(form.titre) }}
+                    </div>
+                </div>
+
+                <!-- Contenu -->
+                <div class="col-12">
+                    <div class="form-group">
+                        {{ form_label(form.contenu, 'Contenu', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        {{ form_widget(form.contenu, {'attr': {
+                            'class': 'form-control rounded-3',
+                            'rows': 8,
+                            'placeholder': 'Rédigez le contenu de votre publication...',
+                            'id': 'publication_contenu'
+                        }}) }}
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Minimum 10 caractères
+                        </div>
+                        <div class="invalid-feedback" id="contenuError"></div>
+                        {{ form_errors(form.contenu) }}
+                    </div>
+                </div>
+
+                <!-- Date de publication -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.datePublication, 'Date de publication', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        <div class="input-group">
+                            <span class="input-group-text bg-light rounded-3">
+                                <i class="bi bi-calendar text-primary"></i>
+                            </span>
+                            {{ form_widget(form.datePublication, {'attr': {
+                                'class': 'form-control rounded-3',
+                                'placeholder': 'AAAA-MM-JJ',
+                                'id': 'publication_datePublication',
+                                'required': false
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Format: AAAA-MM-JJ (ex: 2026-12-31)
+                        </div>
+                        <div class="invalid-feedback" id="dateError"></div>
+                        {{ form_errors(form.datePublication) }}
+                    </div>
+                </div>
+
+                <!-- URL de l'image -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        {{ form_label(form.imageUrl, 'URL de l\'image', {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                        <div class="input-group">
+                            <span class="input-group-text bg-light rounded-3">
+                                <i class="bi bi-image text-primary"></i>
+                            </span>
+                            {{ form_widget(form.imageUrl, {'attr': {
+                                'class': 'form-control rounded-3',
+                                'placeholder': 'https://exemple.com/image.jpg',
+                                'id': 'publication_imageUrl'
+                            }}) }}
+                        </div>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> URL valide (optionnel)
+                        </div>
+                        <div class="invalid-feedback" id="imageUrlError"></div>
+                        {{ form_errors(form.imageUrl) }}
+                    </div>
+                </div>
+
+                <!-- ===== CHAMP COMMENTAIRE DE MODIFICATION (AJOUTÉ) ===== -->
+                <div class="col-12">
+                    <div class="form-group">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-chat-text"></i> Commentaire de modification (optionnel)
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light rounded-3">
+                                <i class="bi bi-pencil-square text-secondary"></i>
+                            </span>
+                            <input type="text" name="version_comment" class="form-control rounded-3" 
+                                   placeholder="Ex: Correction orthographique, Ajout d'informations, Mise à jour du contenu..."
+                                   id="version_comment">
+                        </div>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Indiquez pourquoi vous modifiez cette publication (visible dans l'historique)
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== FIN CHAMP COMMENTAIRE DE MODIFICATION ===== -->
+
+                <!-- Aperçu de l'image actuelle -->
+                {% if publication.imageUrl %}
+                <div class="col-12" id="currentImageContainer">
+                    <div class="alert alert-info border rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-image fs-4 text-primary"></i>
+                            <div class="flex-grow-1">
+                                <strong>Image actuelle</strong>
+                                <div class="mt-2">
+                                    <img src="{{ publication.imageUrl }}" alt="Image actuelle" class="rounded-3" style="max-width: 200px; max-height: 150px; object-fit: cover;">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCurrentImage()">
+                                <i class="bi bi-trash"></i> Supprimer l'image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Aperçu de la nouvelle image -->
+                <div class="col-12" id="newImagePreviewContainer" style="display: none;">
+                    <div class="alert alert-light border rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-eye fs-4 text-primary"></i>
+                            <div class="flex-grow-1">
+                                <strong>Nouvelle image (aperçu)</strong>
+                                <div class="mt-2">
+                                    <img id="newImagePreview" src="" alt="Aperçu" class="rounded-3" style="max-width: 200px; max-height: 150px; object-fit: cover;">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearNewImagePreview()">
+                                <i class="bi bi-x-lg"></i> Annuler
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="col-12">
+                    <hr class="my-2">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a href="{{ path('app_publication_index') }}" class="btn btn-secondary rounded-pill px-4">
+                            <i class="bi bi-x-lg"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-warning rounded-pill px-4">
+                            <i class="bi bi-check-lg"></i> Enregistrer les modifications
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control:focus, .input-group-text:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.15);
+}
+.form-control, .input-group-text {
+    transition: all 0.2s;
+}
+textarea.form-control {
+    resize: vertical;
+}
+#newImagePreviewContainer, #currentImageContainer {
+    animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Styles pour la validation en temps réel */
+.form-control.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+.form-control.is-valid {
+    border-color: #198754 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+.invalid-feedback {
+    display: block;
+    font-size: 0.875em;
+    color: #dc3545;
+    margin-top: 0.25rem;
+}
+</style>
+
+<script>
+// Désactiver la validation HTML du navigateur sur tous les champs date
+document.querySelectorAll('input[type="date"]').forEach(function(input) {
+    input.removeAttribute('required');
+    input.setAttribute('novalidate', 'novalidate');
+});
+
+// Récupération des éléments
+const titreInput = document.getElementById('publication_titre');
+const contenuInput = document.getElementById('publication_contenu');
+const dateInput = document.getElementById('publication_datePublication');
+const imageUrlInput = document.getElementById('publication_imageUrl');
+
+// Validation du titre
+function validateTitre() {
+    if (!titreInput) return true;
+    const errorDiv = document.getElementById('titreError');
+    const value = titreInput.value?.trim() || '';
+    
+    if (value === '') {
+        titreInput.classList.add('is-invalid');
+        titreInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Le titre est obligatoire';
+        return false;
+    } else if (value.length < 3) {
+        titreInput.classList.add('is-invalid');
+        titreInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Le titre doit contenir au moins 3 caractères';
+        return false;
+    } else if (value.length > 255) {
+        titreInput.classList.add('is-invalid');
+        titreInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Le titre ne peut pas dépasser 255 caractères';
+        return false;
+    } else {
+        titreInput.classList.remove('is-invalid');
+        titreInput.classList.add('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+}
+
+// Validation du contenu
+function validateContenu() {
+    if (!contenuInput) return true;
+    const errorDiv = document.getElementById('contenuError');
+    const value = contenuInput.value?.trim() || '';
+    
+    if (value === '') {
+        contenuInput.classList.add('is-invalid');
+        contenuInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Le contenu est obligatoire';
+        return false;
+    } else if (value.length < 10) {
+        contenuInput.classList.add('is-invalid');
+        contenuInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Le contenu doit contenir au moins 10 caractères';
+        return false;
+    } else {
+        contenuInput.classList.remove('is-invalid');
+        contenuInput.classList.add('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+}
+
+// Validation de la date
+function validateDate() {
+    if (!dateInput) return true;
+    const errorDiv = document.getElementById('dateError');
+    let value = dateInput.value || '';
+    
+    if (value === '') {
+        dateInput.classList.remove('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+    
+    const regex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!regex.test(value)) {
+        dateInput.classList.add('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Format: AAAA-MM-JJ';
+        return false;
+    }
+    
+    const [year, month, day] = value.split('-').map(Number);
+    const currentYear = new Date().getFullYear();
+    
+    if (year !== currentYear) {
+        dateInput.classList.add('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'La date doit être dans l\'année ' . currentYear;
+        return false;
+    }
+    
+    const dateObj = new Date(year, month - 1, day);
+    if (dateObj.getFullYear() !== year || dateObj.getMonth() !== month - 1 || dateObj.getDate() !== day) {
+        dateInput.classList.add('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Date invalide';
+        return false;
+    }
+    
+    dateInput.classList.remove('is-invalid');
+    dateInput.classList.add('is-valid');
+    if (errorDiv) errorDiv.textContent = '';
+    return true;
+}
+
+// Validation de l'URL
+function validateImageUrl() {
+    if (!imageUrlInput) return true;
+    const errorDiv = document.getElementById('imageUrlError');
+    const value = imageUrlInput.value?.trim() || '';
+    
+    if (value === '') {
+        imageUrlInput.classList.remove('is-invalid');
+        imageUrlInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+    
+    const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
+    if (!urlRegex.test(value)) {
+        imageUrlInput.classList.add('is-invalid');
+        imageUrlInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'URL invalide';
+        return false;
+    }
+    
+    imageUrlInput.classList.remove('is-invalid');
+    imageUrlInput.classList.add('is-valid');
+    if (errorDiv) errorDiv.textContent = '';
+    return true;
+}
+
+// Aperçu de la nouvelle image
+if (imageUrlInput) {
+    imageUrlInput.addEventListener('input', function() {
+        const url = this.value;
+        const newPreviewContainer = document.getElementById('newImagePreviewContainer');
+        const newPreviewImg = document.getElementById('newImagePreview');
+        const currentContainer = document.getElementById('currentImageContainer');
+        
+        if (url && (url.startsWith('http') || url.startsWith('https'))) {
+            newPreviewImg.src = url;
+            newPreviewContainer.style.display = 'block';
+            if (currentContainer) currentContainer.style.opacity = '0.5';
+            newPreviewImg.onerror = function() {
+                newPreviewImg.src = 'https://via.placeholder.com/200x150?text=Image+non+trouv%C3%A9e';
+            };
+        } else if (url === '') {
+            newPreviewContainer.style.display = 'none';
+            newPreviewImg.src = '';
+            if (currentContainer) currentContainer.style.opacity = '1';
+        }
+        validateImageUrl();
+    });
+}
+
+function clearNewImagePreview() {
+    if (imageUrlInput) {
+        imageUrlInput.value = '';
+        document.getElementById('newImagePreviewContainer').style.display = 'none';
+        document.getElementById('newImagePreview').src = '';
+        const currentContainer = document.getElementById('currentImageContainer');
+        if (currentContainer) currentContainer.style.opacity = '1';
+        validateImageUrl();
+    }
+}
+
+function removeCurrentImage() {
+    Swal.fire({
+        title: 'Supprimer l\'image ?',
+        text: "L'image actuelle sera supprimée",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Oui, supprimer'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            if (imageUrlInput) imageUrlInput.value = '';
+            const currentContainer = document.getElementById('currentImageContainer');
+            if (currentContainer) currentContainer.style.display = 'none';
+            validateImageUrl();
+            Swal.fire('Supprimé', 'L\'image a été supprimée', 'success');
+        }
+    });
+}
+
+// Événements en temps réel
+if (titreInput) {
+    titreInput.addEventListener('input', validateTitre);
+    titreInput.addEventListener('blur', validateTitre);
+}
+if (contenuInput) {
+    contenuInput.addEventListener('input', validateContenu);
+    contenuInput.addEventListener('blur', validateContenu);
+}
+if (dateInput) {
+    dateInput.addEventListener('input', validateDate);
+    dateInput.addEventListener('blur', validateDate);
+    dateInput.addEventListener('change', validateDate);
+}
+if (imageUrlInput) {
+    imageUrlInput.addEventListener('input', validateImageUrl);
+    imageUrlInput.addEventListener('blur', validateImageUrl);
+}
+
+// Validation avant soumission
+document.getElementById('publicationForm')?.addEventListener('submit', function(e) {
+    const isTitreValid = validateTitre();
+    const isContenuValid = validateContenu();
+    const isDateValid = validateDate();
+    const isImageUrlValid = validateImageUrl();
+    
+    if (!isTitreValid || !isContenuValid || !isDateValid || !isImageUrlValid) {
+        e.preventDefault();
+        Swal.fire('Erreur', 'Veuillez corriger les erreurs', 'error');
+    }
+});
+
+// Validation initiale
+setTimeout(() => {
+    if (titreInput && titreInput.value) validateTitre();
+    if (contenuInput && contenuInput.value) validateContenu();
+    if (dateInput && dateInput.value) validateDate();
+    if (imageUrlInput && imageUrlInput.value) validateImageUrl();
+}, 100);
+</script>
+{% endblock %}

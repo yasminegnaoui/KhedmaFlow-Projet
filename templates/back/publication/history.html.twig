@@ -1,0 +1,44 @@
+{% extends 'back/base.html.twig' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h4><i class="bi bi-clock-history"></i> Historique des versions</h4>
+            <p><strong>{{ publication.titre }}</strong></p>
+            <a href="{{ path('app_publication_edit', {'id': publication.id}) }}" class="btn btn-secondary btn-sm">← Retour</a>
+        </div>
+        <div class="card-body">
+            {% if versions|length == 0 %}
+                <div class="alert alert-info">Aucune version antérieure.</div>
+            {% else %}
+                {% for version in versions %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <strong>Version {{ version.version }}</strong>
+                            {% if loop.first %}<span class="badge bg-success">Actuelle</span>{% endif %}
+                            <small class="float-end">{{ version.modifiedAt|date('d/m/Y H:i:s') }}</small>
+                        </div>
+                        <div class="card-body">
+                            <h6>Titre :</h6>
+                            <p>{{ version.title }}</p>
+                            <h6>Contenu :</h6>
+                            <div class="border p-2 bg-light">{{ version.content|nl2br }}</div>
+                            <h6 class="mt-2">Modifié par :</h6>
+                            <p>{{ version.modifiedBy }}</p>
+                            {% if version.comment %}
+                                <div class="alert alert-secondary">💬 {{ version.comment }}</div>
+                            {% endif %}
+                            {% if not loop.first %}
+                                <form method="post" action="{{ path('app_publication_restore', {'id': publication.id, 'versionId': version.id}) }}" class="mt-2">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('restore' ~ version.id) }}">
+                                    <button type="submit" class="btn btn-warning btn-sm">↩️ Restaurer</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

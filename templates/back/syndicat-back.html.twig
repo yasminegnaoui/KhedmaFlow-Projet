@@ -1,0 +1,97 @@
+{% extends  'back/index.html.twig' %}
+
+{% block content %}
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar syndicat">
+
+        <div class="logo-section">
+            <img src="{{ asset('assets/img/logo.png') }}" class="logo">
+        </div>
+
+        <ul class="menu">
+            <li><a href="#"><i class="bi bi-person-circle"></i> Mon profil</a></li>
+            <li><i class="bi bi-house"></i> Accueil</li>
+            <li><i class="bi bi-exclamation-circle"></i> Réclamations</li>
+            <li><i class="bi bi-gear"></i> Admin Réclamations</li>
+            <li><i class="bi bi-bar-chart"></i> Statistiques</li>
+            <li><i class="bi bi-calendar"></i> Réunions</li>
+        </ul>
+
+        <a href="{{ path('app_logout') }}" class="logout">Déconnexion</a>
+
+    </div>
+
+    <!-- CONTENT -->
+    <div class="main-content syndicat">
+
+        <!-- HEADER -->
+        <div class="header-syndicat">
+            <h2><i class="bi bi-building"></i> Bienvenue sur KhedmaFlow</h2>
+            <p>Plateforme de Gestion des Ressources Humaines</p>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-syndicat">
+
+            <div class="card-stat">
+                <h3>10</h3>
+                <p>Réclamations Totales</p>
+            </div>
+
+            <div class="card-stat">
+                <h3>3</h3>
+                <p>En Attente</p>
+            </div>
+
+            <div class="card-stat red">
+                <h3>5</h3>
+                <p>Critiques</p>
+            </div>
+
+            <div class="card-stat">
+                <h3>8</h3>
+                <p>Réunions Planifiées</p>
+            </div>
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="actions-syndicat">
+            <a href="#" class="btn-blue">+ Nouvelle Réclamation</a>
+            <a href="#" class="btn-light">Voir Réclamations</a>
+            <a href="#" class="btn-light">Voir Réunions</a>
+        </div>
+
+        <!-- LIST -->
+        <div class="reclamations-box">
+
+            <h4>Réclamations Récentes</h4>
+
+            <div class="reclamation-item">
+                <span class="badge">Critique</span>
+                <div>
+                    <strong>Technique - moezz</strong>
+                    <small>2026-02-23</small>
+                </div>
+                <span class="status">En cours</span>
+            </div>
+
+            <div class="reclamation-item">
+                <span class="badge medium">Medium</span>
+                <div>
+                    <strong>RH - yasmine</strong>
+                    <small>2026-02-23</small>
+                </div>
+                <span class="status done">Résolue</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

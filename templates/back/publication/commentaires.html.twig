@@ -1,0 +1,300 @@
+{% extends 'back/base.html.twig' %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Messages flash pour afficher les erreurs PHP -->
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'error' ? 'danger' : label }} alert-dismissible fade show rounded-3 mb-4" role="alert">
+                <i class="bi bi-{{ label == 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' }} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <!-- En-tête avec retour -->
+    <div class="mb-4">
+        <a href="{{ path('app_publication_index') }}" class="text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Retour aux publications
+        </a>
+    </div>
+
+    <!-- Info publication -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex gap-3">
+                {% if publication.imageUrl %}
+                    <img src="{{ publication.imageUrl }}" class="rounded-3" width="80" height="80" style="object-fit: cover;">
+                {% else %}
+                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="bi bi-file-text fs-1 text-muted"></i>
+                    </div>
+                {% endif %}
+                <div class="flex-grow-1">
+                    <h3 class="h4 mb-2">{{ publication.titre }}</h3>
+                    <p class="text-muted mb-1">{{ publication.contenu }}</p>
+                    <div class="d-flex gap-3 mt-2">
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> {{ publication.datePublication ? publication.datePublication|date('d/m/Y') : '-' }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="bi bi-chat"></i> {{ commentaires|length }} commentaire(s)
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section commentaires -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="mb-0">
+                <i class="bi bi-chat-dots"></i> Commentaires 
+                <span class="badge bg-secondary rounded-pill">{{ commentaires|length }}</span>
+            </h5>
+            <button type="button" class="btn btn-primary btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#newCommentModal">
+                <i class="bi bi-plus-lg"></i> Ajouter un commentaire
+            </button>
+        </div>
+        <div class="card-body p-4">
+            {% if commentaires|length > 0 %}
+                <div class="list-group list-group-flush">
+                    {% for commentaire in commentaires %}
+                    <div class="list-group-item px-0 py-3 border-0 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle p-2">
+                                        <i class="bi bi-person-circle text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <span class="fw-semibold">Utilisateur #{{ commentaire.id }}</span>
+                                        <small class="text-muted ms-2">
+                                            <i class="bi bi-clock"></i> {{ commentaire.dateCommentaire ? commentaire.dateCommentaire|date('d/m/Y H:i') : '-' }}
+                                        </small>
+                                    </div>
+                                </div>
+                                <p class="mb-2">{{ commentaire.contenu }}</p>
+                            </div>
+                            <div class="btn-group ms-3">
+                                <a href="{{ path('app_commentaire_edit', {'id': commentaire.id}) }}" 
+                                   class="btn btn-sm btn-outline-primary rounded-3" title="Modifier">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{{ path('app_commentaire_delete', {'id': commentaire.id}) }}" 
+                                      onsubmit="return confirm('Supprimer ce commentaire ?')" style="display: inline-block;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ commentaire.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-chat-dots fs-1 text-muted"></i>
+                    <p class="text-muted mt-2 mb-3">Aucun commentaire pour cette publication</p>
+                    <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#newCommentModal">
+                        <i class="bi bi-plus-lg"></i> Être le premier à commenter
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajout commentaire -->
+<div class="modal fade" id="newCommentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 bg-primary text-white rounded-top-4">
+                <h5 class="modal-title">
+                    <i class="bi bi-chat-plus"></i> Ajouter un commentaire
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" action="{{ path('app_commentaire_new') }}" id="commentForm" novalidate>
+                    <input type="hidden" name="publication_id" value="{{ publication.id }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-textarea"></i> Votre commentaire
+                        </label>
+                        <textarea name="contenu" class="form-control rounded-3" rows="4" 
+                                  placeholder="Écrivez votre commentaire ici..." id="commentaire_contenu"></textarea>
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Minimum 2 caractères, maximum 1000
+                        </div>
+                        <div class="invalid-feedback" id="contenuError"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar"></i> Date
+                        </label>
+                        <input type="date" name="dateCommentaire" class="form-control rounded-3" 
+                               value="{{ 'now'|date('Y-m-d') }}" id="commentaire_date">
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle"></i> Doit être dans l'année {{ 'now'|date('Y') }}
+                        </div>
+                        <div class="invalid-feedback" id="dateError"></div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1 rounded-pill py-2">
+                            <i class="bi bi-send"></i> Publier le commentaire
+                        </button>
+                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-item {
+    transition: background-color 0.2s;
+}
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+.modal-content {
+    animation: slideIn 0.3s ease-out;
+}
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Styles pour la validation en temps réel */
+.form-control.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+.form-control.is-valid {
+    border-color: #198754 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+.invalid-feedback {
+    display: block;
+    font-size: 0.875em;
+    color: #dc3545;
+    margin-top: 0.25rem;
+}
+</style>
+
+<script>
+// Validation en temps réel
+const contenuInput = document.getElementById('commentaire_contenu');
+const dateInput = document.getElementById('commentaire_date');
+
+function validateContenu() {
+    const errorDiv = document.getElementById('contenuError');
+    const value = contenuInput?.value?.trim() || '';
+    
+    if (value === '') {
+        contenuInput.classList.add('is-invalid');
+        contenuInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Veuillez renseigner ce champ';
+        return false;
+    } else if (value.length < 2) {
+        contenuInput.classList.add('is-invalid');
+        contenuInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Minimum 2 caractères';
+        return false;
+    } else if (value.length > 1000) {
+        contenuInput.classList.add('is-invalid');
+        contenuInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Maximum 1000 caractères';
+        return false;
+    } else {
+        contenuInput.classList.remove('is-invalid');
+        contenuInput.classList.add('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+}
+
+function validateDate() {
+    const errorDiv = document.getElementById('dateError');
+    const value = dateInput?.value || '';
+    const currentYear = new Date().getFullYear();
+    
+    if (value === '') {
+        dateInput.classList.remove('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+
+    // Correction : vérifier que la date est bien valide avant de comparer l'année
+    const dateParts = value.split('-');
+    if (dateParts.length !== 3) {
+        dateInput.classList.add('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'Date invalide';
+        return false;
+    }
+    
+    const year = parseInt(dateParts[0], 10);
+    if (year !== currentYear) {
+        dateInput.classList.add('is-invalid');
+        dateInput.classList.remove('is-valid');
+        if (errorDiv) errorDiv.textContent = 'La date doit être dans l\'année ' + currentYear;
+        return false;
+    } else {
+        dateInput.classList.remove('is-invalid');
+        dateInput.classList.add('is-valid');
+        if (errorDiv) errorDiv.textContent = '';
+        return true;
+    }
+}
+
+// Événements en temps réel
+if (contenuInput) {
+    contenuInput.addEventListener('input', validateContenu);
+    contenuInput.addEventListener('blur', validateContenu);
+}
+if (dateInput) {
+    dateInput.addEventListener('input', validateDate);
+    dateInput.addEventListener('blur', validateDate);
+}
+
+// Validation avant soumission
+document.getElementById('commentForm')?.addEventListener('submit', function(e) {
+    const isContenuValid = validateContenu();
+    const isDateValid = validateDate();
+    
+    if (!isContenuValid || !isDateValid) {
+        e.preventDefault();
+        Swal.fire({
+            title: 'Erreur de validation',
+            text: 'Veuillez corriger les erreurs dans le formulaire',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+    }
+});
+</script>
+{% endblock %}
