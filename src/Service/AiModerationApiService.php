@@ -10,7 +10,6 @@ class AiModerationApiService
 {
     private $entityManager;
     private $httpClient;
-    private string $hfToken = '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';
 
     public function __construct(EntityManagerInterface $entityManager, HttpClientInterface $httpClient)
     {
